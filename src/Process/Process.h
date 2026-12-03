@@ -24,6 +24,8 @@ class Process {
 
     public:
         Process(std::string input);
+        Process(std::vector<int> input);
 
         void Run();
+        int ProgramSize() const;
 };
