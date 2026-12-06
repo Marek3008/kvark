@@ -6,23 +6,18 @@
 #include <set>
 #include <queue>
 
-// Helper struct for the priority queue
 struct PairCandidate {
     int count;
     std::pair<int, int> pair;
 
-    // priority_queue puts the "largest" item on top:
-    // 1. Higher count wins
-    // 2. If counts are equal, smaller pair (lexicographically) wins
-    bool operator<(const PairCandidate& other) const {
-        if (count != other.count) {
-            return count < other.count;
-        }
+    bool operator<(PairCandidate other) const {
+        if (count != other.count) return count < other.count;
+        
         return pair > other.pair;
     }
 };
 
-Process::Process(const std::string input) {
+Process::Process(std::string input) {
     std::istringstream iss(input);
     int helperInt;
 
@@ -31,7 +26,7 @@ Process::Process(const std::string input) {
     }
 }
 
-Process::Process(const std::vector<int> input) {
+Process::Process(std::vector<int> input) {
     this->body = input;
 }
 
@@ -56,7 +51,7 @@ std::pair<int, int> Process::FindMostNumerousPair() const {
     std::pair<int, int> mostNumerousPair = {-1, -1};
     int highestCount = 1;
 
-    for (const auto entry : counts) {
+    for (auto entry : counts) {
         if (entry.second > highestCount) {
             highestCount = entry.second;
             mostNumerousPair = entry.first;
@@ -87,7 +82,7 @@ void Process::Simplify() {
     }
 
     std::priority_queue<PairCandidate> pq;
-    for (const auto entry : pairPositions) {
+    for (auto entry : pairPositions) {
         if (entry.second.size() >= 2) {
             pq.push({(int)entry.second.size(), entry.first});
         }
@@ -119,9 +114,7 @@ void Process::Simplify() {
             if (leftNeighbor != -1) {
                 std::pair<int, int> leftPair = {body[leftNeighbor], body[i]};
                 pairPositions[leftPair].erase(leftNeighbor);
-                if (pairPositions[leftPair].size() >= 2) {
-                    pq.push({(int)pairPositions[leftPair].size(), leftPair});
-                }
+                if (pairPositions[leftPair].size() >= 2) pq.push({(int)pairPositions[leftPair].size(), leftPair});
             }
 
             pairPositions[toReplace].erase(i);
@@ -129,9 +122,7 @@ void Process::Simplify() {
             if (rightNeighbor != -1) {
                 std::pair<int, int> rightPair = {body[j], body[rightNeighbor]};
                 pairPositions[rightPair].erase(j);
-                if (pairPositions[rightPair].size() >= 2) {
-                    pq.push({(int)pairPositions[rightPair].size(), rightPair});
-                }
+                if (pairPositions[rightPair].size() >= 2) pq.push({(int)pairPositions[rightPair].size(), rightPair});
             }
 
             body[i] = nextOpcode;
@@ -152,9 +143,7 @@ void Process::Simplify() {
             }
         }
 
-        if (pairPositions[toReplace].empty()) {
-            pairPositions.erase(toReplace);
-        }
+        if (pairPositions[toReplace].empty()) pairPositions.erase(toReplace);
 
         nextOpcode++;
     }
@@ -181,7 +170,7 @@ void Process::PrintMostNumerousPair() const {
 
 void Process::PrintMacros() const {
     std::cout << "Makroinštrukcie:" << std::endl;
-    for (const auto& macro : macros) {
+    for (auto macro : macros) {
         std::cout << macro.newOpcode << " -> " << macro.oldFirst << " " << macro.oldSecond << std::endl;
     }
 }
